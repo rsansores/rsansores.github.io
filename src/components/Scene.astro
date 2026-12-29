@@ -1,0 +1,68 @@
+---
+import { scenes } from '../data/scenes'
+import type { Act } from '../data/acts'
+interface Props { act: Act }
+const { act } = Astro.props
+const scene = scenes[act.slug]
+---
+<section class="wrap scene" aria-label="How it works, step by step">
+  <div class="screen" style={`--bg:${act.colors.bg};--ink:${act.colors.ink}`}><svg viewBox="0 0 640 400" aria-hidden="true" set:html={scene.svg} /></div>
+  <div class="tell">
+    <h2>Watch it work</h2>
+    <ol>{scene.steps.map((s, i) => <li><button type="button" aria-current={i === 0 ? 'step' : undefined}>{s}</button></li>)}</ol>
+    <button class="play" type="button" hidden>Pause</button>
+  </div>
+</section>
+
+<script>
+  import { place, seen } from '../data/scenes'
+  for (const root of document.querySelectorAll<HTMLElement>('.scene')) {
+    const parts = [...root.querySelectorAll<SVGGElement>('.s')], steps = [...root.querySelectorAll<HTMLButtonElement>('li button')]
+    const screen = root.querySelector('.screen')!, play = root.querySelector<HTMLButtonElement>('.play')!
+    let step = 0, timer = 0, visible = false, playing = !matchMedia('(prefers-reduced-motion: reduce)').matches
+    const show = (n: number) => {
+      // Going back starts the story again: nothing flies in reverse.
+      const back = n < step
+      screen.classList.toggle('cut', back)
+      step = n
+      for (const p of parts) {
+        p.classList.toggle('on', seen(p.dataset.on!, n))
+        if (p.dataset.mv) p.style.transform = place(p.dataset.mv, n)
+      }
+      steps.forEach((b, i) => (i === n ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current')))
+      if (back) { screen.getBoundingClientRect(); requestAnimationFrame(() => screen.classList.remove('cut')) }
+      plan()
+    }
+    const plan = () => {
+      clearTimeout(timer)
+      if (playing && visible) timer = window.setTimeout(() => show((step + 1) % steps.length), step === steps.length - 1 ? 4200 : 2100 + steps[step].textContent!.length * 22)
+    }
+    const label = () => (play.textContent = playing ? 'Pause' : 'Play')
+    steps.forEach((b, i) => b.addEventListener('click', () => { playing = false; label(); show(i) }))
+    play.addEventListener('click', () => { playing = !playing; label(); if (playing) show((step + 1) % steps.length); else plan() })
+    play.hidden = false
+    label()
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; plan() }, { threshold: 0.4 }).observe(screen)
+  }
+</script>
+
+<style>
+  .scene { display: grid; grid-template-columns: 1.65fr 1fr; gap: 30px clamp(28px, 4vw, 60px); align-items: center; margin-top: clamp(50px, 7vw, 90px); }
+  .screen { background: var(--bg); border: 6px solid #fff4d6; box-shadow: inset 0 0 0 5px var(--ink), 0 30px 60px -20px #000; padding: 3.2%; }
+  svg { display: block; width: 100%; overflow: hidden; font-family: 'Hanken Grotesk Variable', sans-serif; }
+  svg :global(text) { white-space: pre; }
+  svg :global(.s) { opacity: 0; transition: transform 1.15s cubic-bezier(.45, 0, .2, 1), opacity .35s; }
+  svg :global(.s.on) { opacity: 1; }
+  .cut svg :global(.s) { transition: none; }
+  svg :global(.on .ring) { animation: ring .5s .15s; transform-box: fill-box; transform-origin: center; }
+  svg :global(.blink) { animation: blink 1.2s steps(2, jump-none) infinite; }
+  @keyframes ring { 20%, 60% { transform: rotate(-3deg) scale(1.05); } 40%, 80% { transform: rotate(3deg) scale(1.05); } }
+  @keyframes blink { to { opacity: .35; } }
+  h2 { font-size: clamp(2.2rem, 4.4vw, 3.7rem); }
+  ol { list-style: none; margin: 18px 0; padding: 0; }
+  li button { font: inherit; line-height: 1.4; text-align: left; width: 100%; padding: 8px 14px; background: none; border: 0; border-left: 4px solid #ffffff26; color: var(--muted); cursor: pointer; transition: color .3s, border-color .3s; }
+  li button:hover { color: var(--text); }
+  li button[aria-current] { color: var(--text); font-weight: 700; border-color: var(--gold); }
+  .play { font: inherit; font-weight: 700; font-size: .94rem; min-height: 44px; min-width: 92px; background: none; color: var(--gold); border: 2px solid var(--gold); border-radius: 3px; cursor: pointer; } .play:hover { background: var(--gold); color: #2b0806; }
+  @media (max-width: 900px) { .scene { grid-template-columns: 1fr; } }
+</style>

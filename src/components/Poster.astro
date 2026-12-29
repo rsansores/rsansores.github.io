@@ -1,0 +1,74 @@
+---
+import type { Act } from '../data/acts'
+import Art from './Art.astro'
+interface Props { act: Act; named?: boolean }
+const { act, named = true } = Astro.props
+const c = act.colors
+---
+
+<div
+  class="poster"
+  style={`--bg:${c.bg};--ray:${c.ray};--ink:${c.ink};--accent:${c.accent};--title:${c.title};${named ? `view-transition-name:poster-${act.slug}` : ''}`}
+>
+  <div class="sheet">
+    <Art slug={act.slug} />
+    <p class="trick" style={`--fs:${Math.min(11.4, 112 / Math.max(...act.trick.split(" ").map((w) => w.length))).toFixed(1)}cqi`}>{act.trick}</p>
+    <p class="crate" style={`--fs:${Math.min(13.5, 86 / (act.name.length * 0.4)).toFixed(1)}cqi`}>{act.name}</p>
+  </div>
+</div>
+
+<style is:global>
+  @property --turn { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+  .poster { container-type: inline-size; aspect-ratio: 5 / 7.4; position: relative; }
+  .sheet {
+    position: absolute; inset: 0; overflow: hidden; color: var(--title);
+    display: flex; flex-direction: column; align-items: center; padding: 6cqi 5cqi 2.6cqi;
+    background:
+      repeating-conic-gradient(from var(--turn) at 50% 38%, var(--bg) 0 7.5deg, var(--ray) 7.5deg 15deg);
+    box-shadow: inset 0 0 0 1.6cqi #fff4d6, inset 0 0 0 2.6cqi var(--ink), 0 2px 3px #0006, 0 18px 34px -12px #000a;
+  }
+  /* The grain of a press: two passes of ink that do not quite cover. */
+  .sheet::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply; opacity: .34;
+    background: radial-gradient(circle at 50% 38%, transparent 40%, var(--ink) 130%), radial-gradient(var(--ink) .5px, transparent .9px) 0 0 / 4px 4px;
+  }
+  .art { width: 88%; flex: 0 1 auto; min-height: 0; aspect-ratio: 1; overflow: visible; margin-top: 2cqi; }
+  .trick {
+    font-family: Ultra, 'Rockwell Extra Bold', serif; font-size: var(--fs); line-height: .98; text-align: center; text-wrap: balance;
+    margin: auto 0; letter-spacing: -.01em; text-shadow: .045em .045em 0 var(--ink);
+  }
+  .poster[style*='--title:#33160a'] .trick, .poster[style*='--title:#3a0d1e'] .trick,
+  .poster[style*='--title:#2c1410'] .trick, .poster[style*='--title:#13262a'] .trick { text-shadow: .04em .04em 0 #fff4d6; }
+  .crate {
+    font: 400 var(--fs) / 1 var(--wood); letter-spacing: .02em; margin: 0; padding: 2.4cqi 0 2.8cqi; align-self: stretch; margin-inline: -2.6cqi; text-align: center;
+    background: var(--ink); color: #fff4d6; white-space: nowrap;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :is(a:hover, a:focus-visible, .live) > .poster .sheet { animation: turn 14s linear infinite; }
+    :is(a:hover, a:focus-visible, .live) > .poster { 
+      & .bob { animation: bob 2.6s ease-in-out infinite; }
+      & .hop { animation: hop 1s cubic-bezier(.3, 0, .4, 1) infinite alternate; }
+      & .twinkle { animation: twinkle 1.5s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
+      & .twinkle:nth-of-type(even) { animation-delay: -.8s; }
+      & .flap { animation: flap .7s ease-in-out infinite alternate; }
+      & .bar { animation: bar 1.1s calc(var(--d) * -1) ease-in-out infinite alternate; }
+      & .spin { animation: spin 9s linear infinite; }
+      & .march { animation: march 1s linear infinite; stroke-dasharray: 2 14; }
+      & .press { animation: press 1.3s ease-in-out infinite alternate; }
+      & .slide { animation: slide 1.8s ease-in-out infinite alternate; }
+      & .scan { animation: scan 2.2s ease-in-out infinite alternate; }
+    }
+  }
+  @keyframes turn { to { --turn: 60deg; } }
+  @keyframes bob { 50% { transform: translateY(9px); } }
+  @keyframes hop { to { transform: translateY(-12px); } }
+  @keyframes twinkle { to { transform: scale(.55) rotate(30deg); } }
+  @keyframes flap { to { transform: rotate(14deg) scaleY(.72); } }
+  @keyframes bar { to { transform: scaleY(.62); } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes march { to { stroke-dashoffset: -16; } }
+  @keyframes press { to { transform: translateY(7px); } }
+  @keyframes slide { to { transform: translateX(14px); } }
+  @keyframes scan { from { transform: translateY(-16px); } to { transform: translateY(16px); } }
+</style>

@@ -1,0 +1,56 @@
+---
+import '@fontsource/ultra/400.css'
+import '@fontsource-variable/league-gothic/wdth.css'
+import '@fontsource-variable/hanken-grotesk/index.css'
+import '../styles/global.css'
+import Logo from "../components/Logo.astro"
+import ultra from '@fontsource/ultra/files/ultra-latin-400-normal.woff2?url'
+import wood from '@fontsource-variable/league-gothic/files/league-gothic-latin-wdth-normal.woff2?url'
+interface Props { title: string; description: string; og?: string; ogAlt?: string; jsonld?: object[]; noindex?: boolean; keywords?: string[] }
+const { title, description, og = 'home', ogAlt = 'Magic Crates', jsonld = [], noindex = false } = Astro.props
+const url = new URL(Astro.url.pathname, Astro.site).href
+const image = new URL(`/og/${og}.png`, Astro.site).href
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={url} />}
+    <meta name="theme-color" content="#fff4d6" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="preload" href={ultra} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={wood} as="font" type="font/woff2" crossorigin />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Magic Crates" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ogAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    {jsonld.map((j) => <script is:inline type="application/ld+json" set:html={JSON.stringify({ '@context': 'https://schema.org', ...j }).replace(/</g, '\\u003c')} />)}
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="top">
+      <a class="home" href="/" aria-label="Magic Crates, home"><Logo play={Astro.url.pathname === '/'} /></a>
+      <nav aria-label="Main"><ul><li><a href="/#show">The crates</a></li><li><a href="/#tools">The tools</a></li><li><a href="https://github.com/rsansores">GitHub</a></li></ul></nav>
+    </header>
+    <main id="main"><slot /></main>
+    <footer class="foot">
+      <div><p class="sig"><Logo stacked dark /></p><p>Made by Ricardo Sansores. Free under the MIT or Apache 2.0 license.</p><p><slot name="small" /></p></div>
+      <ul>
+        <li><a href="https://github.com/rsansores">GitHub</a></li>
+        <li><a href="https://crates.io/users/rsansores">crates.io</a></li>
+        <li><a href="https://www.npmjs.com/~rsansores">npm</a></li>
+      </ul>
+    </footer>
+  </body>
+</html>

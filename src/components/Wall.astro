@@ -1,0 +1,16 @@
+---
+import { pathOf, type Act } from '../data/acts'
+import Poster from './Poster.astro'
+interface Props { acts: Act[] }
+---
+<ul class="wall">
+  {Astro.props.acts.map((a) => (
+    <li>
+      <a class="card" href={pathOf(a)}>
+        <Poster act={a} />
+        <h3>“{a.pain.replaceAll("“", "‘").replaceAll("”", "’")}”</h3>
+        <p class="what">{a.headline}.</p>
+      </a>
+    </li>
+  ))}
+</ul>

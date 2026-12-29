@@ -1,0 +1,6 @@
+---
+import Detail from '../../components/Detail.astro'
+import { tools } from '../../data/acts'
+export const getStaticPaths = () => tools.map((act) => ({ params: { slug: act.slug }, props: { act } }))
+---
+<Detail act={Astro.props.act} />

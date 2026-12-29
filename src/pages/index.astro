@@ -1,0 +1,234 @@
+---
+import Base from '../layouts/Base.astro'
+import { crabs, crate, elephant, opening, rim } from '../data/logo'
+import Dress from '../components/Dress.astro'
+import Wall from '../components/Wall.astro'
+import { acts, crates, tools, pathOf, bySlug } from '../data/acts'
+import { rivals } from '../data/rivals'
+const to = (s: string) => pathOf(bySlug(s))
+const jsonld = [
+  { '@type': 'WebSite', name: 'Magic Crates', url: Astro.site!.href, description: 'Free Rust crates and Vue packages for apps built on PostgreSQL.', author: { '@type': 'Person', name: 'Ricardo Sansores', url: 'https://github.com/rsansores' } },
+  { '@type': 'ItemList', name: 'Magic Crates', itemListElement: acts.map((a, i) => ({ '@type': 'ListItem', position: i + 1, name: a.name, url: new URL(pathOf(a), Astro.site).href })) },
+]
+---
+
+<Base
+  title="Magic Crates: the Rust and PostgreSQL toolbox"
+  description="Offline sync, automations, custom fields, courses, log search and messaging inside your own Rust and PostgreSQL app, instead of in another product. Free and open source."
+  jsonld={jsonld}
+>
+  <section class="hero" id="hero">
+    <div class="beam" aria-hidden="true"></div>
+    <div class="lines">
+      <h1><span class="l1">The Rust/PostgreSQL toolbox</span> <span class="l1">that makes your app do</span> <span class="l2">magic tricks</span></h1>
+      <p class="lead"><strong>No extra services, just libraries.</strong> Offline sync, automations, courses, custom fields and more, built into the app you already have.</p>
+    </div>
+    <div class="rig">
+      <ul class="cases" aria-label="Services people often add to an app">
+        {rivals.map(({ icon, job, r, wide }) => <li style={`--r:${r}deg`}>{"src" in icon ? <img src={icon.src} alt="" class:list={{ wide }} width="27" height="27" /> : <svg viewBox={wide ? '0 8 24 8' : '0 0 24 24'} class:list={{ wide }} aria-hidden="true"><path d={icon.path} fill={`#${icon.hex}`} /></svg>}<span><b>{icon.title}</b> {job}</span></li>)}
+      </ul>
+      <div class="crate-box" aria-hidden="true">
+        <svg viewBox="0 0 380 190">
+          <path d="M22 62H358V80H22Z" fill="#12060a" />
+          <g class="lid"><path d="M10 40H370V66H10Z" fill="#e0a04e" stroke="#2b1206" stroke-width="6" stroke-linejoin="round" /><path d="M82 43V63M154 43V63M226 43V63M298 43V63" stroke="#2b1206" stroke-width="4" /></g>
+          <path d="M18 70H362V182H18Z" fill="#c9853a" stroke="#2b1206" stroke-width="7" stroke-linejoin="round" />
+          <path d="M22 106H358M22 144H358" stroke="#2b1206" stroke-width="4" />
+          <path d="M18 70H50V182H18ZM330 70H362V182H330Z" fill="#e0a04e" stroke="#2b1206" stroke-width="6" stroke-linejoin="round" />
+          {[[34, 84], [34, 168], [346, 84], [346, 168]].map(([x, y]) => <circle cx={x} cy={y} r="4.5" fill="#2b1206" />)}
+          <path class="mark" d="M66 88H314V164H66Z" fill="#8f0f1a" stroke="#2b1206" stroke-width="6" stroke-linejoin="round" />
+          <text class="sign" x="190" y="117" text-anchor="middle">Your Rust</text><text class="sign" x="190" y="150" text-anchor="middle">application</text>
+        </svg>
+      </div>
+      <p class="count" aria-live="polite"><b>{rivals.length}</b> <span>more services to pay for, host and keep in step.</span></p>
+      <button class="btn" type="button">Make them disappear</button>
+      <canvas aria-hidden="true"></canvas>
+    </div>
+    <div class="boards" aria-hidden="true"></div>
+    <canvas class="curtain" aria-hidden="true"></canvas>
+  </section>
+
+  <section class="lobby" id="show">
+    <div class="wrap">
+      <header><h2>Which of these have you heard this month?</h2><p>Every poster is a crate: a free piece of software your developers add to the app you already have.</p></header>
+      <Wall acts={crates} />
+    </div>
+  </section>
+
+  <section class="proven">
+    <div class="wrap">
+      <div>
+        <h2>The foundation is already proven</h2>
+        <p class="big">These are building blocks, and they already hold up a B2B product that is used heavily.</p>
+        <p>You are not adopting somebody’s finished product. You take the block you need and build your own system on it, on ground that others already stand on.</p>
+        <p>More than 2,000 automated tests watch over the eight crates, and they run on every change. The crates are still young in number, so pin the version you use: names may change before 1.0.</p>
+      </div>
+      <div class="stack">
+        <p class="top-block">Your system</p>
+        <ul>{crates.map((a) => <li style={`--c:${a.colors.bg};--k:${a.colors.title};--i:${a.colors.ink}`}><a href={pathOf(a)}>{a.name}</a></li>)}</ul>
+        <p class="ground">Rust and PostgreSQL</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="secret">
+    <div class="wrap">
+      <h2>There is no secret</h2>
+      <div class="say">
+        <p class="big">None of this is new science. Other products have done each of these things for years. The trouble is that they arrive as one more product.</p>
+        <p>One more server to watch, one more invoice, one more copy of your customers’ data, one more login for your team. For a single feature.</p>
+        <p>These crates were written to add that feature to the app itself. They came out of real systems that needed it, and their code is open for anyone to read.</p>
+        <dl>
+          <div><dt>Your data stays home</dt><dd>What a crate has to remember, it keeps in your own PostgreSQL.</dd></div>
+          <div><dt>Your look, not mine</dt><dd>The Vue packages bring the behaviour. Your design system brings the face.</dd></div>
+          <div><dt>Nothing to pay</dt><dd>Free and open source, under the MIT or Apache 2.0 license.</dd></div>
+          <div><dt>Honest about needs</dt><dd>If one does need something else, such as a message server, its page says so.</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="together">
+    <div class="wrap">
+      <h2>Good alone. Better on the same stage.</h2>
+      <p class="tale">
+        An order ships, and <a href={to('magic-events')} style="--c:#f0a81c;--k:#33160a">magic_events</a> spreads the news.
+        <a href={to('magic-automations')} style="--c:#c8261d;--k:#fff4d6">magic_automations</a> checks the rule your customer wrote,
+        using a detail they added themselves with <a href={to('magic-fields')} style="--c:#f2a7a0;--k:#3a0d1e">magic_fields</a>.
+        <a href={to('magic-channels')} style="--c:#0f7a5e;--k:#fff4d6">magic_channels</a> sends the WhatsApp.
+      </p>
+      <p class="after">Take one, or take them all. None of them requires the others.</p>
+    </div>
+  </section>
+
+  <Dress slug="magic-certifications" title="They arrive undressed, on purpose" text="Most of the Vue packages bring only the behaviour and leave the look to you, so they never clash with your app. This is one course screen, three times. The HTML is the same; only the stylesheet changes." />
+
+  <section class="lobby side" id="tools">
+    <div class="wrap">
+      <header><h2>Also in the building</h2><p>Four tools that share the same idea: a map editor, a receipt designer, a linter and a rule keeper.</p></header>
+      <Wall acts={tools} />
+    </div>
+  </section>
+
+  <section class="finale" id="finale">
+    <div class="unbox">
+      <canvas aria-hidden="true"></canvas>
+      <svg class="scene" viewBox="-40 -10 452 402" aria-hidden="true">
+        <defs>
+          <clipPath id="unbox-out"><path d={opening} /></clipPath>
+          <linearGradient id="unbox-beam" x1="0" y1="1" x2="0" y2="0"><stop stop-color="#ffd873" stop-opacity=".85" /><stop offset="1" stop-color="#ffc53d" stop-opacity="0" /></linearGradient>
+          <radialGradient id="unbox-glow"><stop stop-color="#fff4d6" /><stop offset=".55" stop-color="#ffc53d" /><stop offset="1" stop-color="#c8501f" /></radialGradient>
+        </defs>
+        <g class="box">
+          <path class="glow" d="M66,141.4L186,81L305.500,141.400L186,202Z" fill="url(#unbox-glow)" />
+          <path class="rim" fill="var(--red)" d={rim} />
+          <Fragment set:html={crate} />
+          <path class="beam" d="M66,141.4L-150,-420H522L305.500,141.400L186,202Z" fill="url(#unbox-beam)" />
+          <g class="cover"><path /><path /><path /></g>
+          <g class="out" clip-path="url(#unbox-out)" set:html={elephant} />
+        </g>
+        {crabs.map((c, i) => <g class="crab"><g transform={i ? 'translate(-226 63.500)' : 'translate(-557 198)'} fill={i ? 'var(--blue)' : 'var(--red)'} fill-rule="evenodd" set:html={c} /></g>)}
+      </svg>
+      <div class="bow">
+        <h2>Open your first crate</h2>
+        <p>Pick the sentence you hear most often, and try that crate first.</p>
+        <div class="go"><a class="btn" href="#show">Choose a crate</a><a class="btn quiet" href="https://github.com/rsansores?tab=repositories">See the code on GitHub</a></div>
+      </div>
+    </div>
+  </section>
+  <Fragment slot="small">Names and logos of other services belong to their owners, who have no link to this project. The crates cover the job named beside each one, not everything those services do.</Fragment>
+</Base>
+
+<script>
+  import { curtain } from '../scripts/curtain'
+  import { trick } from '../scripts/trick'
+  import { unbox } from '../scripts/unbox'
+
+  trick(document.querySelector<HTMLElement>('.rig')!)
+
+  // The curtain rises once per visit; after that the stage is already open.
+  let seen = false
+  try { seen = !!sessionStorage.getItem('opened'); sessionStorage.setItem('opened', '1') } catch {}
+  if (location.hash) seen = true
+  const front = curtain(document.querySelector<HTMLCanvasElement>('#hero > .curtain')!, { open: seen ? 1 : 0, valance: true })
+  if (!seen) setTimeout(() => front?.to(1, 2300), 350)
+
+  unbox(document.querySelector<HTMLElement>('#finale')!)
+</script>
+
+<style>
+  .hero { position: relative; min-height: max(calc(100svh - 66px), 730px); display: flex; flex-direction: column; align-items: center; padding: clamp(88px, 12svh, 140px) 9vw 20px; text-align: center; isolation: isolate; overflow: clip;
+    background: radial-gradient(90% 70% at 50% 62%, #5a2430 0, #2c1119 48%, var(--stage) 82%); }
+  .beam { position: absolute; inset: 0; z-index: -1; background: conic-gradient(from 160deg at 50% -12%, transparent 3deg, #ffe3a626 9deg, #ffe3a638 20deg, #ffe3a626 31deg, transparent 37deg, transparent); }
+  .curtain { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .hero h1 { line-height: 1; }
+  .hero h1 span { display: block; }
+  .hero h1 .l1 { font: 400 clamp(1.95rem, min(5vw, 6.3svh), 4.6rem)/.98 var(--wood); font-variation-settings: 'wdth' 100; }
+  .hero h1 .l2 { font: 400 clamp(2.25rem, min(8.6vw, 11svh), 7.8rem)/1.02 var(--fat); color: var(--gold); letter-spacing: -.02em; white-space: nowrap; text-shadow: .035em .035em 0 var(--velvet), .06em .06em 0 #0006; }
+  .lead { max-width: 43em; margin: 14px auto 0; line-height: 1.5; }
+  .rig { position: relative; z-index: 1; width: 100%; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; margin-top: 20px; }
+  .rig > canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .cases { display: flex; flex-wrap: wrap; justify-content: center; gap: 13px 12px; width: min(1090px, 82vw); position: relative; z-index: 2; }
+  .cases li { display: flex; align-items: center; gap: 10px; text-align: left; background: #fff; color: #2b1a1e; padding: 6px 12px 6px 9px; min-width: 134px; transform: rotate(var(--r)); border-radius: 4px; box-shadow: 0 0 0 3px #160a0e, 0 9px 14px #0008; }
+  .cases :is(svg, img).wide { width: 46px; }
+  .cases :is(svg, img) { width: 26px; height: 26px; flex: none; object-fit: contain; border-radius: 4px; } .cases b { display: block; font-size: .98rem; } .cases span { font-size: .8rem; line-height: 1.2; color: #6a5258; } .cases b { color: #2b1a1e; }
+  .sign { font: 400 29px/1 var(--fat); fill: #ffc53d; transition: fill .3s; } .crate-box:global(.done) .sign { fill: #2b0806; }
+  .crate-box { width: clamp(190px, 28svh, 320px); margin-top: 14px; transform-origin: 50% 100%; position: relative; }
+  .crate-box svg { display: block; overflow: visible; filter: drop-shadow(0 12px 10px #0009); }
+  .lid { transition: transform .32s cubic-bezier(.3, 1.5, .6, 1); transform-origin: 368px 64px; }
+  .crate-box:global(.open) .lid { transform: rotate(68deg); }
+  .mark { transition: fill .3s; } .crate-box:global(.done) .mark { fill: #ffc53d; }
+  .count { margin: 8px 0 10px; position: relative; } .count b { color: var(--gold); font: 400 1.5em/1 var(--fat); }
+  @media (min-width: 761px) and (max-width: 1200px) { .hero .lead { max-width: 62vw; margin-inline: auto; } }
+  .boards { position: absolute; inset: auto 0 0; height: 21%; z-index: -1; background: repeating-linear-gradient(90deg, #0003 0 2px, transparent 2px 84px), linear-gradient(#4a2119, #2a110f); border-top: 3px solid #6b3324; -webkit-mask: linear-gradient(90deg, transparent, #000 25% 75%, transparent); mask: linear-gradient(90deg, transparent, #000 25% 75%, transparent); }
+  @media (max-width: 760px) { .hero { padding: 92px 34px 26px; } .cases { display: grid; grid-template-columns: repeat(3, 1fr); width: auto; gap: 11px 8px; margin-inline: -12px; } .cases li { flex-direction: column; gap: 3px; text-align: center; min-width: 0; padding: 7px 4px; } .cases li:last-child { grid-column: 2; } .cases :is(svg, img) { width: 21px; height: 21px; } .cases :is(svg, img).wide { width: 44px; } .cases b { font-size: .8rem; } .cases span { font-size: .72rem; } .lead { font-size: 1rem; line-height: 1.5; } .crate-box { width: 190px; } }
+
+  .lobby { background: var(--lobby); --soft: #b9d3cb; padding: clamp(70px, 10vw, 130px) 0; border-block: 6px solid #c98a1d; position: relative; overflow-x: clip; }
+  .lobby header { display: grid; grid-template-columns: 1.7fr 1fr; gap: 20px 60px; align-items: end; margin-bottom: clamp(38px, 5vw, 66px); }
+  .lobby header p { color: var(--soft); }
+  .side { background: #5b1420; --soft: #ecc4b8; }
+  @media (max-width: 760px) { .lobby header { grid-template-columns: 1fr; } }
+
+  .proven { padding: clamp(80px, 11vw, 150px) 0 0; }
+  .proven .wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 50px clamp(40px, 7vw, 100px); align-items: center; }
+  .proven h2 { color: var(--gold); margin-bottom: 26px; } .proven p + p { margin-top: 1.1em; } .proven div > p:not(.big, .top-block, .ground) { color: var(--muted); }
+  .stack { text-align: center; }
+  .stack p { font: 400 clamp(1.3rem, 2.3vw, 1.9rem)/1 var(--fat); margin: 0; }
+  .top-block { background: #fff4d6; color: #2b0806; width: 62%; margin-inline: auto !important; padding: 38px 10px 24px; clip-path: polygon(50% 0, 100% 34%, 94% 34%, 94% 100%, 6% 100%, 6% 34%, 0 34%); padding-top: 74px !important; }
+  .stack ul { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin: 5px 0; }
+  .stack li a { display: block; padding: 15px 6px 17px; background: var(--c); color: var(--k); font: 400 clamp(1.35rem, 2.3vw, 1.95rem)/1 var(--wood); letter-spacing: .02em; text-decoration: none; box-shadow: inset 0 0 0 3px var(--i), inset 0 0 0 5px #fff4d655; }
+  .stack li a:hover { background: var(--gold); color: #2b0806; }
+  .stack .ground { background: #6b3324; padding: 20px; margin: 0 -14px; }
+  @media (max-width: 860px) { .proven .wrap { grid-template-columns: 1fr; } .stack .ground { margin: 0; } }
+
+  .secret { padding: clamp(80px, 12vw, 160px) 0; }
+  .secret .wrap { display: grid; grid-template-columns: 1fr 1.6fr; gap: 34px 70px; }
+  .say > p + p { margin-top: 1.1em; } .say > p:not(.big) { color: var(--muted); max-width: 36em; }
+  .big { font-size: clamp(1.3rem, 2.1vw, 1.75rem); line-height: 1.38; }
+  dl { display: grid; grid-template-columns: 1fr 1fr; gap: 28px 40px; margin-top: 46px; padding-top: 34px; border-top: 2px solid #ffffff24; }
+  dt { font-weight: 700; color: var(--gold); } dd { color: var(--muted); font-size: .96em; }
+  @media (max-width: 860px) { .secret .wrap { grid-template-columns: 1fr; } }
+  @media (max-width: 520px) { dl { grid-template-columns: 1fr; gap: 20px; } }
+
+  .together { padding: 0 0 clamp(80px, 12vw, 160px); }
+  .tale { font: 400 clamp(1.9rem, 4.3vw, 3.7rem)/1.24 var(--wood); letter-spacing: .012em; margin-top: 34px; max-width: 26em; }
+  .tale a { background: var(--c); color: var(--k); text-decoration: none; padding: 0 .22em .03em; margin-inline: .08em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+  .tale a:hover { background: var(--gold); color: #2b0806; }
+  .after { margin-top: 26px; color: var(--muted); }
+
+  .finale { --red: #f0603f; --blue: #8cc4ee; --eye: #170a0f; --tusk: #fff4d6; background: var(--stage); }
+  .unbox { background: radial-gradient(75% 55% at 50% 100%, #571f30, transparent); position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3svh; text-align: center; padding: 40px 24px; overflow: clip; }
+  .unbox canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
+  .finale:global(.live) { height: 340svh; }
+  .finale:global(.live) .unbox { position: sticky; top: 66px; height: calc(100svh - 66px); min-height: 480px; }
+  .scene { width: min(80vw, 54svh); aspect-ratio: 452 / 402; overflow: visible; flex: none; transform-origin: 50% 100%; }
+  .scene .rim, .scene .beam, .scene .glow { opacity: 0; }
+  .out :global(.mc-elephant) { transform-origin: 186px 160px; }
+  .cover path { fill: var(--red); stroke: #170a0f; stroke-width: 7; stroke-linejoin: round; }
+  .cover path:last-child { fill: #170a0f; stroke: none; }
+  .crab { transform-box: fill-box; transform-origin: 50% 100%; }
+  .bow { position: relative; z-index: 3; }
+  .bow:focus-within { opacity: 1 !important; }
+  .bow h2 { font: 400 clamp(1.7rem, min(5.4vw, 7svh), 4.4rem)/1.05 var(--fat); color: var(--gold); }
+  .bow p { margin: 12px 0 22px; font-size: 1.1em; }
+  .go { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; }
+</style>

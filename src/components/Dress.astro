@@ -1,0 +1,77 @@
+---
+/** One screen, bare and then dressed twice, as a wand passes over it. */
+import { looks } from '../data/looks'
+interface Props { slug: string; title: string; text: string }
+const { slug, title, text } = Astro.props
+const look = looks[slug]
+const host = ':host{display:block;height:100%;container-type:inline-size;color-scheme:light}'
+const bare = 'div.page{font:16px/normal "Times New Roman",Times,serif;color:#000;background:#fff;padding:8px;height:100%;overflow:hidden;box-sizing:border-box}'
+const layer = (css: string) => `<template shadowrootmode="open"><style>${host}${css}</style>${look.html}</template>`
+const names = ['With no style', ...look.names]
+---
+<section class="dress wrap" id="dress">
+  <header><h2>{title}</h2><p>{text}</p></header>
+  <div class="window">
+    <div class="stage" role="img" aria-label={`${look.label}, first with no style and then in two designs`}>
+      <div class="layer" inert set:html={layer(bare)} />
+      <div class="layer" inert set:html={layer(look.css + look.one)} />
+      <div class="layer" inert set:html={layer(look.css + look.two)} />
+      <svg class="wand" viewBox="0 0 60 60" aria-hidden="true"><path d="M30 0Q34 26 60 30Q34 34 30 60Q26 34 0 30Q26 26 30 0Z" fill="#ffc53d" stroke="#1f0d12" stroke-width="2.500" /></svg>
+    </div>
+  </div>
+  <div class="pick" role="group" aria-label="Choose a look">{names.map((n, i) => <button type="button" aria-pressed={i === 1 ? 'true' : 'false'}>{n}</button>)}</div>
+  <p class="note">A sample screen with invented data, drawn for this page.</p>
+</section>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('.dress')) {
+    const layers = [...root.querySelectorAll<HTMLElement>('.layer')], buttons = [...root.querySelectorAll<HTMLButtonElement>('.pick button')]
+    const wand = root.querySelector<SVGElement>('.wand')!, stage = root.querySelector<HTMLElement>('.stage')!
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+    let now = 1, auto = !still, visible = false, timer = 0, run: Animation[] = []
+    const wear = (n: number, sweep: boolean) => {
+      run.forEach((a) => a.finish())
+      const old = now
+      now = n
+      buttons.forEach((b, i) => b.setAttribute('aria-pressed', String(i === n)))
+      layers.forEach((l, i) => { l.style.visibility = i === n || (sweep && i === old) ? 'visible' : 'hidden'; l.style.zIndex = i === n ? '2' : '1' })
+      if (sweep && !still && old !== n) {
+        const o = { duration: 1500, easing: 'cubic-bezier(.5,0,.3,1)' }
+        run = [
+          layers[n].animate([{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], o),
+          wand.animate([{ left: '0%', opacity: 1, transform: 'rotate(0) scale(1)' }, { transform: 'rotate(200deg) scale(1.5)', offset: 0.5 }, { left: '100%', opacity: 1, transform: 'rotate(400deg) scale(1)' }], o),
+          stage.querySelector('.seam')!.animate([{ left: '0%', opacity: 1 }, { left: '100%', opacity: 1 }], o),
+        ]
+        run[0].onfinish = () => { if (now === n) layers[old].style.visibility = 'hidden' }
+      } else layers.forEach((l, i) => i !== n && (l.style.visibility = 'hidden'))
+      plan()
+    }
+    const plan = () => { clearTimeout(timer); if (auto && visible) timer = window.setTimeout(() => wear((now + 1) % 3, true), now === 0 ? 2600 : 5600) }
+    const seam = document.createElement('i')
+    seam.className = 'seam'
+    stage.append(seam)
+    // Whoever scrolls here sees it bare first: the change is the point.
+    wear(still ? 1 : 0, false)
+    buttons.forEach((b, i) => b.addEventListener('click', () => { auto = false; wear(i, true) }))
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; plan() }, { threshold: 0.45 }).observe(stage)
+  }
+</script>
+
+<style>
+  .dress { padding: clamp(66px, 9vw, 130px) 0; }
+  header { display: grid; grid-template-columns: 1.1fr 1fr; gap: 16px 60px; align-items: end; margin-bottom: 38px; }
+  h2 { font-size: clamp(2.4rem, 5vw, 4.3rem); color: var(--gold); }
+  header p { color: var(--muted); }
+  .window { border: 6px solid #fff4d6; box-shadow: 0 34px 70px -24px #000; background: #fff; }
+  .stage { position: relative; height: 620px; overflow: clip; }
+  .layer { position: absolute; inset: 0; }
+  .layer:nth-child(2) { z-index: 2; }
+  .wand { position: absolute; width: 58px; top: calc(50% - 29px); margin-left: -29px; z-index: 5; opacity: 0; pointer-events: none; }
+  .stage :global(.seam) { position: absolute; inset-block: 0; width: 5px; margin-left: -2px; background: var(--gold); box-shadow: 0 0 26px 7px #ffc53dcc; opacity: 0; z-index: 4; }
+  .pick { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+  .pick button { font: inherit; font-weight: 700; font-size: 1rem; min-height: 46px; padding: 8px 20px; border: 2px solid #ffffff4d; border-radius: 3px; background: none; color: var(--text); cursor: pointer; }
+  .pick button:hover { border-color: var(--gold); }
+  .pick [aria-pressed='true'] { background: var(--gold); border-color: var(--gold); color: #2b0806; }
+  .note { color: var(--muted); font-size: .92em; margin-top: 14px; }
+  @media (max-width: 860px) { header { grid-template-columns: 1fr; } .stage { height: 590px; } }
+</style>

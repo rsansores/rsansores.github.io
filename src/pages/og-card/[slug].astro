@@ -1,0 +1,25 @@
+---
+// The 1200x630 cards that links to the site show. Built only for `pnpm og`.
+import '@fontsource/ultra/400.css'
+import '@fontsource-variable/league-gothic/wdth.css'
+import Logo from '../../components/Logo.astro'
+import Poster from '../../components/Poster.astro'
+import { acts, bySlug } from '../../data/acts'
+export const getStaticPaths = () => (process.env.OG ? ['home', ...acts.map((a) => a.slug)].map((slug) => ({ params: { slug } })) : [])
+const { slug } = Astro.params
+const act = slug === 'home' ? null : bySlug(slug!)
+const c = act?.colors ?? { bg: '#1d0a12', ray: '#32121e', ink: '#2b0508', title: '#ffc53d' }
+---
+<html><body style={`--b:${c.bg};--r:${c.ray};--i:${c.ink};--t:${act ? (c.title === c.ink ? c.ink : '#fff8ea') : c.title}`}>
+  {act ? <div class="p"><Poster act={act} /></div> : ['magic-automations', 'magic-events', 'magic-logs'].map((s, i) => <div class={`p h h${i}`}><Poster act={bySlug(s)} /></div>)}
+  <div class="t"><h1>{act ? act.headline : 'The Rust/PostgreSQL toolbox that makes your app do magic tricks'}</h1>{act ? <p>{act.name}</p> : <div class="brand"><Logo stacked dark /></div>}</div>
+</body></html>
+<style is:global>
+  :root { --wood: 'League Gothic Variable'; --fat: Ultra; --gold: #ffc53d; }
+  .brand { zoom: 1.9; margin-top: 20px; }
+  body { margin: 0; width: 1200px; height: 630px; overflow: hidden; position: relative; background: repeating-conic-gradient(from 0deg at 22% 46%, var(--b) 0 5deg, var(--r) 5deg 10deg); }
+  .p { position: absolute; width: 366px; left: 58px; top: 44px; } .h { width: 288px; top: 104px; } .h0 { left: 10px; rotate: -8deg; } .h2 { left: 250px; rotate: 8deg; } .h1 { left: 130px; top: 84px; z-index: 1; }
+  .t { position: absolute; left: 490px; right: 50px; top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: center; color: var(--t); } .t:has(~ *) { left: 590px; }
+  .h ~ .t { left: 590px; }
+  .h ~ .t h1 { color: #ffc53d; } h1 { font: 400 86px/.95 'League Gothic Variable'; margin: 0; text-wrap: balance; } .t p { font: 700 29px ui-monospace, monospace; background: var(--i); color: #fff4d6; padding: 10px 18px; align-self: flex-start; margin: 32px 0 0; }
+</style>

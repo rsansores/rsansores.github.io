@@ -1,0 +1,49 @@
+---
+/**
+ * The logo, from public/logo.svg: an elephant for PostgreSQL and crabs for
+ * Rust, out of a crate. In one line for the header, or stacked as designed;
+ * `dark` is its version for dark backgrounds.
+ */
+import { crate, crates, elephant, magic, opening, rim } from '../data/logo'
+interface Props { stacked?: boolean; dark?: boolean; play?: boolean }
+const { stacked, dark, play } = Astro.props
+const clip = `mc-opening${stacked ? '-stacked' : ''}`
+---
+<span class:list={['logo', { stacked, dark, play }]}>
+  <svg viewBox={stacked ? '4 20 832 370' : '6 20 1672 370'} aria-hidden="true">
+    <defs><clipPath id={clip}><path d={opening} /></clipPath></defs>
+    <path class="rim" fill="var(--red)" d={rim} />
+    <Fragment set:html={crate} />
+    <g clip-path={`url(#${clip})`} set:html={elephant} />
+    <g transform={stacked ? undefined : 'translate(-206 12) scale(1.5)'} set:html={magic} />
+    <g transform={stacked ? undefined : 'translate(429 -188.500) scale(1.5)'} set:html={crates} />
+  </svg>
+</span>
+<style>
+  .logo { --red: #d54429; --blue: #35678f; --eye: #fff4d6; --tusk: #fff4d6; display: inline-flex; }
+  svg { height: 54px; aspect-ratio: 1672 / 370; overflow: visible; }
+  .stacked svg { height: 120px; aspect-ratio: 832 / 370; }
+  .dark { --red: #f0603f; --blue: #8cc4ee; --eye: #170a0f; }
+  .rim { opacity: 0; }
+  .logo :global(.mc-elephant) { transition: transform .35s cubic-bezier(.34, 1.56, .64, 1); transform-origin: 186px 160px; }
+  .logo :global(.mc-crab-magic) { transform-origin: 562px 186px; } .logo :global(.mc-crab-crates) { transform-origin: 593px 320px; }
+  .logo :global(.mc-crab-magic), .logo :global(.mc-crab-crates) { transition: transform .3s cubic-bezier(.34, 1.56, .64, 1); }
+  .logo :global(.mc-eye) { transform-origin: 195.500px 95px; }
+  @media (prefers-reduced-motion: no-preference) {
+    .play .rim { animation: rim 1.500s both; }
+    .play :global(.mc-elephant) { animation: rise 1.500s both; }
+    .play :global(.mc-eye) { animation: blink .28s 2s 2; }
+    .play :global(.mc-crab-magic) { animation: scuttle .9s 1.500s; }
+    .play :global(.mc-crab-crates) { animation: scuttle .9s 1.700s reverse; }
+    .logo:hover :global(.mc-elephant) { transform: translateY(-12px) rotate(-2deg); }
+    .logo:hover :global(.mc-eye) { animation: blink .28s .35s 2; }
+    .logo:hover :global(.mc-crab-magic) { transform: translateY(-7px) rotate(-5deg); }
+    .logo:hover :global(.mc-crab-crates) { transform: translateY(-7px) rotate(5deg); }
+  }
+  /* Up to peek, a look around, and then all the way out. */
+  @keyframes rise { 0% { transform: translateY(185px); } 26%, 46% { transform: translateY(74px); } 36% { transform: translateY(74px) rotate(3deg); } 72% { transform: translateY(-15px) rotate(-3deg); } 88% { transform: translateY(4px); } 100% { transform: none; } }
+  @keyframes rim { 0%, 46% { opacity: 1; } 62%, 100% { opacity: 0; } }
+  @keyframes blink { 50% { transform: scaleY(.08); } }
+  @keyframes scuttle { 20% { transform: translate(-7px, -7px) rotate(-9deg); } 40% { transform: none; } 60% { transform: translate(7px, -7px) rotate(9deg); } 80% { transform: none; } }
+  @media (max-width: 520px) { .logo:not(.stacked) svg { height: 41px; } }
+</style>
